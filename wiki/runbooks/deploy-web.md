@@ -12,8 +12,9 @@
 3. Exports `SCRAPER_NETWORK` env var
 4. `docker compose -f docker-compose.prod.yml build`
 5. `docker compose -f docker-compose.prod.yml up -d`
-6. Health-checks `http://localhost/health` (retries 10×)
-7. Prints server IP
+6. Starts Caddy, which obtains and renews the TLS certificate automatically
+7. Health-checks `https://dbrealtor.duckdns.org/health`
+8. Prints the canonical HTTPS URL
 
 ## First-time server setup
 
@@ -57,7 +58,8 @@ bash deploy.sh
 ## Production architecture
 
 ```
-Browser → nginx :80
+Browser → Caddy :80/:443 (automatic HTTP → HTTPS redirect and TLS renewal)
+  └→ nginx :80 (internal Docker network only)
   /api/*    → proxy_pass → portal-backend :8000
   /health   → proxy_pass → portal-backend :8000
   /*        → serve /usr/share/nginx/html (pre-built React bundle)
@@ -78,8 +80,8 @@ docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml up -d --build
 
 # Check health
-curl http://localhost/health        # {"status":"ok"}
-curl http://localhost/api/dashboard/summary | python3 -m json.tool
+curl https://dbrealtor.duckdns.org/health
+curl https://dbrealtor.duckdns.org/api/dashboard/summary | python3 -m json.tool
 ```
 
 ## Troubleshooting

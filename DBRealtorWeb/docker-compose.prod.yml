@@ -18,12 +18,28 @@ services:
       dockerfile: Dockerfile
     image: dbrealtor-portal-nginx:latest
     restart: unless-stopped
-    ports:
-      - "80:80"
+    expose:
+      - "80"
     volumes:
       - ./nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
     depends_on:
       - portal-backend
+    networks:
+      - portal
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - portal-nginx
     networks:
       - portal
 
@@ -33,3 +49,7 @@ networks:
   scraper_network:
     external: true
     name: ${SCRAPER_NETWORK}
+
+volumes:
+  caddy_data:
+  caddy_config:

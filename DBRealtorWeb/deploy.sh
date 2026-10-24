@@ -24,15 +24,25 @@ SCRAPER_NETWORK="$SCRAPER_NETWORK" docker compose -f docker-compose.prod.yml bui
 echo "==> Starting services"
 SCRAPER_NETWORK="$SCRAPER_NETWORK" docker compose -f docker-compose.prod.yml up -d
 
-echo "==> Waiting for backend health check"
-for i in $(seq 1 15); do
-  if curl -sf http://localhost:80/health > /dev/null 2>&1; then
-    echo "    Backend is healthy"
+echo "==> Waiting for HTTPS health check"
+HEALTH_URL="https://dbrealtor.duckdns.org/health"
+HEALTHY=false
+for i in $(seq 1 30); do
+  if curl -fsS "$HEALTH_URL" > /dev/null 2>&1; then
+    HEALTHY=true
+    echo "    Portal is healthy over HTTPS"
     break
   fi
-  echo "    Attempt $i/15 — waiting..."
+  echo "    Attempt $i/30 — waiting for HTTPS certificate and backend..."
   sleep 2
 done
 
+if [[ "$HEALTHY" != true ]]; then
+  echo "ERROR: HTTPS health check failed: $HEALTH_URL"
+  SCRAPER_NETWORK="$SCRAPER_NETWORK" docker compose -f docker-compose.prod.yml \
+    logs --tail=100 caddy portal-nginx portal-backend
+  exit 1
+fi
+
 echo ""
-echo "Done. Portal available at http://$(hostname -I | awk '{print $1}')"
+echo "Done. Portal available at https://dbrealtor.duckdns.org"

@@ -23,7 +23,8 @@ Server
 | Docker Engine | 24+ | `docker --version` |
 | Docker Compose plugin | 2.20+ | `docker compose version` |
 | Git | any | `git --version` |
-| Open port | 80 | firewall / security group |
+| Open ports | 80/tcp and 443/tcp+udp | firewall / security group |
+| DNS | `dbrealtor.duckdns.org` points to the server | `getent ahostsv4 dbrealtor.duckdns.org` |
 
 ### Install Docker (if not present)
 
@@ -98,10 +99,11 @@ The script does automatically:
 2. Detects the scraper's Docker network name
 3. `docker compose -f docker-compose.prod.yml build`
 4. `docker compose -f docker-compose.prod.yml up -d`
-5. Health-checks `http://localhost/health`
-6. Prints the server IP when done
+5. Starts Caddy, which obtains and renews the TLS certificate automatically
+6. Health-checks `https://dbrealtor.duckdns.org/health`
+7. Prints the canonical HTTPS URL
 
-Portal is available at: **`http://SERVER_IP`**
+Portal is available at: **`https://dbrealtor.duckdns.org`**
 
 ---
 
@@ -127,7 +129,7 @@ SCRAPER_NETWORK=dbrealtor_default \
 
 # Verify
 docker compose -f docker-compose.prod.yml ps
-curl http://localhost/health
+curl https://dbrealtor.duckdns.org/health
 ```
 
 ---
@@ -138,7 +140,10 @@ curl http://localhost/health
 Browser
   │
   ▼
-portal-nginx 
+Caddy :80/:443
+  │  automatic TLS certificate and HTTP → HTTPS redirect
+  ▼
+portal-nginx :80 (internal only)
   │  /           → serves pre-built React static files (from frontend/Dockerfile)
   │  /api/        → proxy_pass → portal-backend:8000
   │  /health      → proxy_pass → portal-backend:8000
@@ -164,11 +169,11 @@ Key difference from dev:
 docker compose -f docker-compose.prod.yml ps
 
 # Backend health
-curl http://localhost/health
+curl https://dbrealtor.duckdns.org/health
 # Expected: {"status":"ok"}
 
 # API responding
-curl "http://localhost/api/dashboard/summary" | python3 -m json.tool
+curl "https://dbrealtor.duckdns.org/api/dashboard/summary" | python3 -m json.tool
 
 # Logs
 docker compose -f docker-compose.prod.yml logs -f
@@ -204,14 +209,18 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 ## Firewall
 
-Allow port 80:
+Allow HTTP, HTTPS, and HTTP/3:
 
 ```bash
 # ufw (Ubuntu)
 sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 443/udp
 
 # firewalld (CentOS/RHEL)
 sudo firewall-cmd --permanent --add-port=80/tcp
+sudo firewall-cmd --permanent --add-port=443/tcp
+sudo firewall-cmd --permanent --add-port=443/udp
 sudo firewall-cmd --reload
 
 # AWS security group / GCP firewall rule — add inbound TCP 80
