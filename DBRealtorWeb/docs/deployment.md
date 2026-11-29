@@ -26,6 +26,12 @@ Server
 | Open ports | 80/tcp and 443/tcp+udp | firewall / security group |
 | DNS | `dbrealtor.duckdns.org` points to the server | `getent ahostsv4 dbrealtor.duckdns.org` |
 
+Caddy publishes ports on the server's public IPv4 address rather than on all
+interfaces. `PUBLIC_IP` defaults to `78.47.177.121`; override it when migrating
+the deployment. This keeps port 443 on the Tailscale interface available to
+Tailscale Serve and prevents Docker port bindings from disappearing after a
+server reboot.
+
 ### Install Docker (if not present)
 
 ```bash

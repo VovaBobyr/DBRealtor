@@ -67,6 +67,10 @@ Browser → Caddy :80/:443 (automatic HTTP → HTTPS redirect and TLS renewal)
 portal-backend → db :5432 (scraper's postgres, via shared Docker network)
 ```
 
+Caddy binds to `${PUBLIC_IP:-78.47.177.121}` instead of all host interfaces so
+Tailscale Serve can independently use port 443 on `tailscale0`. When moving the
+server to a new public IP, set `PUBLIC_IP` before running Compose.
+
 ## Useful commands on server
 
 ```bash

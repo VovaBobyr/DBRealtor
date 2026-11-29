@@ -31,9 +31,10 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      # Avoid a wildcard bind: Tailscale Serve owns port 443 on tailscale0.
+      - "${PUBLIC_IP:-78.47.177.121}:80:80"
+      - "${PUBLIC_IP:-78.47.177.121}:443:443"
+      - "${PUBLIC_IP:-78.47.177.121}:443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
