@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/deploy.sh — run on the Contabo server to deploy / update the portal
+# scripts/deploy.sh — run on the Hetzner server to deploy / update the portal
 set -euo pipefail
 
 COMPOSE_FILE="docker-compose.prod.yml"

@@ -12,7 +12,7 @@ sreality.cz (Czech real estate portal)
         │  httpx + XHR headers
         ▼
 ┌─────────────────────┐
-│   DBRealtor         │  /opt/DBRealtor on Contabo VPS
+│   DBRealtor         │  /opt/DBRealtor on Hetzner VPS
 │   Python scraper    │  runs nightly via cron
 │   (nightly cron)    │  scripts/run_nightly.sh
 └────────┬────────────┘
@@ -27,7 +27,7 @@ sreality.cz (Czech real estate portal)
          ▼
 ┌─────────────────────┐
 ┌─────────────────────┐
-│   DBRealtorWeb      │  /opt/DBRealtorWeb on Contabo VPS
+│   DBRealtorWeb      │  /opt/DBRealtorWeb on Hetzner VPS
 │   FastAPI backend   │  :8000 (internal, behind nginx)
 │   React frontend    │  :80 (public)
 └─────────────────────┘
@@ -51,10 +51,10 @@ Full schema: `../../DBRealtor/docs/architecture.md`
 
 ## Deployment topology
 
-Both projects on one Contabo VPS. DBRealtorWeb joins DBRealtor's Docker Compose network to reach the `db` container.
+Both projects on one Hetzner VPS. DBRealtorWeb joins DBRealtor's Docker Compose network to reach the `db` container.
 
 ```
-Contabo VPS
+Hetzner VPS
 ├── /opt/DBRealtor/         docker-compose.prod.yml → [scraper, db]
 └── /opt/DBRealtorWeb/      docker-compose.prod.yml → [portal-backend, portal-nginx]
                              connects to: dbrealtor_default network

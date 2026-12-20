@@ -1,6 +1,6 @@
 ---
 name: dbrealtor-operations
-description: Operate DBRealtor's production scraper and PostgreSQL on its VPS: start and monitor a scrape, diagnose failures, and inspect or create verified backups.
+description: Operate DBRealtor's production scraper and PostgreSQL on its VPS. Start and monitor a scrape, diagnose failures, and inspect or create verified backups.
 ---
 
 # DBRealtor operations

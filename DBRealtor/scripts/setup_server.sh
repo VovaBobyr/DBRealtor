@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepare a fresh Ubuntu server (Contabo or any VPS) for the sreality scraper.
+# Prepare a fresh Ubuntu server (Hetzner or any VPS) for the sreality scraper.
 #
 # Run as root on the NEW server:
 #   curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/master/scripts/setup_server.sh | bash

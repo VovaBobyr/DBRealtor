@@ -18,8 +18,8 @@ Before working on either subproject, check the relevant wiki pages:
 - `wiki/architecture/overview.md` — full system diagram and data flow
 - `wiki/architecture/scraper.md` — scraper internals (ADRs, schema, phases)
 - `wiki/architecture/web.md` — web portal stack and API design
-- `wiki/runbooks/deploy-scraper.md` — how to deploy DBRealtor to Contabo VPS
-- `wiki/runbooks/deploy-web.md` — how to deploy DBRealtorWeb to Contabo VPS
+- `wiki/runbooks/deploy-scraper.md` — how to deploy DBRealtor to Hetzner VPS
+- `wiki/runbooks/deploy-web.md` — how to deploy DBRealtorWeb to Hetzner VPS
 - `wiki/prompts/` — reusable Claude prompt templates for this project
 
 ## Subproject CLAUDE.md files
@@ -28,9 +28,9 @@ Each subproject has its own CLAUDE.md with stack details, hard rules, and verifi
 - `DBRealtor/CLAUDE.md` — scraper rules (Python, Alembic, httpx, no sync code)
 - `DBRealtorWeb/CLAUDE.md` — portal rules (FastAPI read-only, TypeScript strict, TanStack Query)
 
-## Server (Contabo VPS)
+## Server (Hetzner VPS)
 
-Both projects deploy to the same Contabo VPS. DBRealtorWeb connects to DBRealtor's PostgreSQL container via Docker network. Deploy scripts are:
+Both projects deploy to the same Hetzner VPS. DBRealtorWeb connects to DBRealtor's PostgreSQL container via Docker network. Deploy scripts are:
 - `DBRealtor/scripts/deploy.sh` — scraper deploy
 - `DBRealtorWeb/deploy.sh` — portal deploy (finds scraper Docker network automatically)
 
